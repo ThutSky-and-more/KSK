@@ -503,6 +503,7 @@ body::after {
 .search-wrap {
 
   width: min(530px, 52vw);
+  min-width: 0;
 
   display: flex;
 
@@ -1159,7 +1160,7 @@ body::after {
 
 .countdown-card {
 
-  overflow: visible !important;
+  container-type: inline-size;
 
 }
  
@@ -1169,7 +1170,7 @@ body::after {
 
   display: grid;
 
-  grid-template-columns: 1.35fr repeat(3, 1fr);
+  grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
 
   gap: 9px;
 
@@ -1205,7 +1206,7 @@ body::after {
  
 .count-box strong {                    /* die große Zahl */
 
-  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-size: clamp(1.6rem, 7cqi, 3.25rem);
 
   line-height: 1;
 
@@ -1219,7 +1220,7 @@ body::after {
  
 .count-box-days strong {               /* Zahl der Tage-Box ist größer */
 
-  font-size: clamp(2.15rem, 4.7vw, 4.2rem);
+  font-size: clamp(1.6rem, 7.5cqi, 3.5rem);
 
 }
  
@@ -1233,6 +1234,14 @@ body::after {
 
 }
  
+@container (max-width: 25rem) {
+  .countdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .count-box { min-height: 82px; padding: 10px 5px; }
+  .count-box strong { font-size: clamp(1.55rem, 10cqi, 2.65rem); }
+}
+
+.auth-notice { margin: .75rem 1rem; color: var(--text); }
+
 /* Zusatzzeile: Schultage */
 
 .school-days {
@@ -2464,30 +2473,6 @@ body::after {
 
   }
  
-  /* Countdown */
-
-  .countdown-grid {
-
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    gap: 8px;
-
-  }
- 
-  .count-box {
-
-    min-height: 96px;
-
-  }
- 
-  .count-box strong,
-
-  .count-box-days strong {
-
-    font-size: clamp(2.2rem, 11vw, 3.7rem);
-
-  }
- 
   /* Kategorien */
 
   .categories {
@@ -2618,20 +2603,6 @@ body::after {
   .categories {
 
     grid-template-columns: 1fr;
-
-  }
- 
-  .countdown-grid {
-
-    grid-template-columns: 1fr 1fr;
-
-  }
- 
-  .count-box strong,
-
-  .count-box-days strong {
-
-    font-size: 2.45rem;
 
   }
  

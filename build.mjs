@@ -1,5 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+import { instant } from './src/school-time.js';
+
+const require = createRequire(import.meta.url);
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -29,7 +33,8 @@ function cleanText(value = '') { return String(value ?? '').trim(); }
 
 function normalize(raw, category, id) {
   const author = cleanText(raw.author) || 'Anonym';
-  const date = raw.date || raw.event_date || new Date().toISOString();
+  const legacyDate = /^(\d{4}-\d{2}-\d{2})(?:-|$)/.exec(id)?.[1];
+  const date = raw.date || raw.event_date || legacyDate || null;
   const common = {
     id: `${category}:${id}`,
     source_id: id,
@@ -66,16 +71,24 @@ function normalize(raw, category, id) {
 }
 
 if (!fs.existsSync(src)) fail('src/ fehlt.');
-if (!fs.existsSync(path.join(src, 'index.html'))) fail('src/index.html fehlt.');
+if (!fs.existsSync(path.join(src, 'start', 'index.html'))) fail('src/start/index.html fehlt.');
 if (!fs.existsSync(settingsFile)) fail('content/settings/site.json fehlt.');
 
 if (fs.existsSync(dist)) fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 fs.cpSync(src, dist, { recursive: true });
 
-// Zusätzliche /home/-Fallbacksite, falls en alte Link no /home/ nutzt.
+const vendor = path.join(dist, 'vendor');
+fs.mkdirSync(vendor, { recursive: true });
+const widget = require.resolve('netlify-identity-widget');
+fs.copyFileSync(widget, path.join(vendor, 'netlify-identity-widget.js'));
+fs.copyFileSync(path.join(path.dirname(widget), '..', 'LICENSE'), path.join(vendor, 'netlify-identity-widget.LICENSE'));
+
+// Serve the public home document at all three entry points, including Identity callback URLs.
+const homePage = path.join(src, 'start', 'index.html');
+fs.copyFileSync(homePage, path.join(dist, 'index.html'));
 fs.mkdirSync(path.join(dist, 'home'), { recursive: true });
-fs.copyFileSync(path.join(src, 'index.html'), path.join(dist, 'home', 'index.html'));
+fs.copyFileSync(homePage, path.join(dist, 'home', 'index.html'));
 
 const dataDir = path.join(dist, 'data');
 fs.mkdirSync(dataDir, { recursive: true });
@@ -93,11 +106,19 @@ for (const type of contentTypes) {
   }
 }
 
-posts.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
-fs.writeFileSync(path.join(dataDir, 'posts.json'), JSON.stringify(posts, null, 2));
+const timestamp = post => instant(post.date)?.getTime() ?? -Infinity;
+posts.sort((a, b) => timestamp(b) - timestamp(a));
+const visible = posts.filter(post => post.status !== 'rejected');
+fs.writeFileSync(path.join(dataDir, 'posts.json'), JSON.stringify(visible, null, 2));
+const stats = {
+  total: posts.length, visible: visible.length,
+  pending: posts.filter(post => post.status === 'pending').length,
+  images: posts.filter(post => post.image).length,
+};
+fs.writeFileSync(path.join(dist, 'admin', 'stats.json'), JSON.stringify(stats));
 
 const requiredPages = [
-  'index.html', 'home/index.html', 'login/index.html', 'schueler/index.html',
+  'index.html', 'start/index.html', 'home/index.html', 'login/index.html', 'schueler/index.html',
   'schreiben/index.html', 'schreiben/config.yml',
   'admin/index.html', 'admin/admin.js',
   'admin/cms/index.html', 'admin/cms/config.yml',
@@ -110,5 +131,5 @@ for (const rel of requiredPages) {
 }
 
 console.log('✓ Kanti Ziitkapsle gebaut');
-console.log(`✓ ${posts.length} öffentliche/pending Content-Datei(en) verarbeitet`);
+console.log(`✓ ${visible.length} sichtbare vo ${posts.length} Iiträg baut`);
 console.log('✓ Startsite, Schüler-CMS, Admin-Dashboard und Admin-CMS vorhanden');

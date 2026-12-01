@@ -7,9 +7,9 @@
   <meta name="description" content="Eusi Kanti Ziitkapsle – Erinnerige, Sprüch, Memes, Bilder und Kanti-Lore.">
   <title>Kanti Ziitkapsle</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/style.css?v=10">
-  <script src="/auth.js?v=10" defer></script>
-  <script src="/app.js?v=10" defer></script>
+  <link rel="stylesheet" href="/style.css?v=11">
+  <script src="/auth.js" defer></script>
+  <script type="module" src="/app.js"></script>
 
 </head>
 <body data-page="home">
@@ -35,13 +35,15 @@
       <h2 class="card-title">⌛ Countdown bis zur Matura</h2>
       <div class="countdown-grid"><div class="count-box count-box-days"><strong data-count-days>—</strong><span>Täg</span></div><div class="count-box"><strong data-count-hours>—</strong><span>Stunde</span></div><div class="count-box"><strong data-count-minutes>—</strong><span>Minute</span></div><div class="count-box"><strong data-count-seconds>—</strong><span>Sekunde</span></div></div>
       <div class="school-days" data-school-days><strong>…</strong><span>wird glade</span></div>
+      <div class="school-since" data-school-target></div>
       <div class="school-since" data-school-since></div>
-      <a class="countdown-setup" href="/admin/cms/#/collections/iistellige/entries/site" data-countdown-setup data-admin-only hidden>⚙ Schuelschluss als Admin festlege</a>
+      <div data-countdown-setup hidden><a class="countdown-setup" href="/admin/cms/#/collections/iistellige/entries/site" data-admin-only hidden>⚙ Schuelschluss als Admin festlege</a></div>
     </section>
     <section class="glass glass-pad quote-card"><p class="quote" data-quote></p></section>
     <section class="glass glass-pad" data-home-flashback><span class="tag">Freitigs-Flashback</span><h3>Jede Friitig chunnt öppis zrugg.</h3><p style="color:var(--muted);line-height:1.6">Sobald Iiträg da sind, wird jede Wuche automatisch eine usepickt.</p></section>
   </aside>
 </div>
+<section class="section" data-featured-section hidden><div class="section-head"><h2>Highlights</h2></div><div class="posts-grid" data-featured-posts></div></section>
 <section class="section"><div class="section-head"><h2>Neusti Beiträg</h2><a href="/erinnerungen/">Alli aazeige →</a></div><div class="posts-grid" data-recent-posts></div></section>
 </div></main>
   </div>

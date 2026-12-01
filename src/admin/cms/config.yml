@@ -204,7 +204,7 @@ collections:
             time_format: 'HH:mm'
             format: 'YYYY-MM-DDTHH:mm:ssZ'
             required: false
-            hint: 'De genaue Schuelschluss im Juli legsch du fest. Solang s Feld leer isch, zeigt d Startsite klar «Offe» statt e falschi Zahl.'
+            hint: 'Leg s Datum und d Ziit vom Schuelschluss fest. Solang s Feld leer isch, zeigt d Startsite klar «Offe» statt e falschi Zahl.'
           - label: Schuelfreii Täg für de Countdown
             name: school_free_days
             widget: list

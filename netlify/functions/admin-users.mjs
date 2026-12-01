@@ -1,4 +1,4 @@
-import { getUser, admin } from '@netlify/identity';
+import { getUser, admin, verifyRequestOrigin } from '@netlify/identity';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -12,7 +12,13 @@ export default async (req) => {
 
   try {
     if (req.method === 'GET') {
-      const users = await admin.listUsers({ perPage: 200 });
+      const users = [];
+      const perPage = 50;
+      for (let page = 1; ; page++) {
+        const batch = await admin.listUsers({ page, perPage });
+        users.push(...batch);
+        if (batch.length < perPage) break;
+      }
       return json({ users: users.map((u) => ({
         id: u.id,
         email: u.email || '',
@@ -24,6 +30,8 @@ export default async (req) => {
     }
 
     if (req.method === 'PATCH' || req.method === 'POST') {
+      try { verifyRequestOrigin(req); }
+      catch { return json({ error: 'Die Aafrag isch nöd erlaubt.' }, 403); }
       const body = await req.json().catch(() => ({}));
       const id = String(body.id || '');
       const role = String(body.role || '');
@@ -31,7 +39,8 @@ export default async (req) => {
       if (id === actor.id && role !== 'admin') return json({ error: 'Du chasch dini eigeti Admin-Rolle nöd entferne.' }, 400);
 
       const target = await admin.getUser(id);
-      const appMetadata = { ...(target.appMetadata || {}), roles: [role] };
+      const otherRoles = (target.roles || []).filter(value => value !== 'student' && value !== 'admin');
+      const appMetadata = { ...target.appMetadata, roles: [...otherRoles, role] };
       const updated = await admin.updateUser(id, { app_metadata: appMetadata });
       return json({
         ok: true,

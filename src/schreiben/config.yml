@@ -29,7 +29,7 @@ collections:
       - { label: D Gschicht, name: body, widget: markdown }
       - { label: Bild, name: image, widget: image, required: false }
       - { label: Tags, name: tags, widget: list, required: false, default: [] }
-      - { label: Status, name: status, widget: hidden, default: pending }
+      - { label: Status, name: status, widget: hidden, default: approved }
       - { label: Featured, name: featured, widget: hidden, default: false }
       - { label: Flashback, name: flashback, widget: hidden, default: false }
   - name: lehrer_sprueche
@@ -51,7 +51,7 @@ collections:
       - { label: Kontext, name: context, widget: text, required: false }
       - { label: 'Vo wem?', name: author, widget: string, default: Anonym }
       - { label: Bild, name: image, widget: image, required: false }
-      - { label: Status, name: status, widget: hidden, default: pending }
+      - { label: Status, name: status, widget: hidden, default: approved }
       - { label: Featured, name: featured, widget: hidden, default: false }
       - { label: Flashback, name: flashback, widget: hidden, default: false }
   - name: memes
@@ -72,7 +72,7 @@ collections:
       - { label: Caption, name: caption, widget: text, required: false }
       - { label: 'Vo wem?', name: author, widget: string, default: Anonym }
       - { label: Tags, name: tags, widget: list, required: false, default: [] }
-      - { label: Status, name: status, widget: hidden, default: pending }
+      - { label: Status, name: status, widget: hidden, default: approved }
       - { label: Featured, name: featured, widget: hidden, default: false }
       - { label: Flashback, name: flashback, widget: hidden, default: false }
   - name: fotos
@@ -92,7 +92,7 @@ collections:
       - { label: Foto, name: image, widget: image }
       - { label: Beschriibig, name: caption, widget: text, required: false }
       - { label: 'Vo wem?', name: author, widget: string, default: Anonym }
-      - { label: Status, name: status, widget: hidden, default: pending }
+      - { label: Status, name: status, widget: hidden, default: approved }
       - { label: Featured, name: featured, widget: hidden, default: false }
       - { label: Flashback, name: flashback, widget: hidden, default: false }
   - name: kalender
@@ -113,7 +113,7 @@ collections:
       - { label: Ort, name: location, widget: string, required: false }
       - { label: Bild, name: image, widget: image, required: false }
       - { label: 'Vo wem?', name: author, widget: string, default: Anonym }
-      - { label: Status, name: status, widget: hidden, default: pending }
+      - { label: Status, name: status, widget: hidden, default: approved }
       - { label: Featured, name: featured, widget: hidden, default: false }
       - { label: Flashback, name: flashback, widget: hidden, default: false }
   - name: kanti_lore
@@ -134,6 +134,6 @@ collections:
       - { label: Kurzi Vorschau, name: excerpt, widget: text }
       - { label: D Lore, name: body, widget: markdown }
       - { label: Bild, name: image, widget: image, required: false }
-      - { label: Status, name: status, widget: hidden, default: pending }
+      - { label: Status, name: status, widget: hidden, default: approved }
       - { label: Featured, name: featured, widget: hidden, default: false }
       - { label: Flashback, name: flashback, widget: hidden, default: false }

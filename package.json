@@ -4,9 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "node --test"
   },
   "dependencies": {
-    "@netlify/identity": "^2.0.0"
+    "@netlify/identity": "^2.0.0",
+    "netlify-identity-widget": "2.0.3"
   }
 }

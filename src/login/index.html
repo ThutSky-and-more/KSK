@@ -7,15 +7,15 @@
   <meta name="description" content="Eusi Kanti Ziitkapsle – Erinnerige, Sprüch, Memes, Bilder und Kanti-Lore.">
   <title>Login · Kanti Ziitkapsle</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/style.css?v=10">
-  <script src="/auth.js?v=10" defer></script>
-  <script src="/app.js?v=10" defer></script>
+  <link rel="stylesheet" href="/style.css?v=11">
+  <script src="/auth.js" defer></script>
+  <script type="module" src="/app.js"></script>
 
 </head>
 <body data-page="login">
   <div class="app-shell" data-shell>
     <main class="main"><div class="page">
-<div class="login-wrap"><section class="glass login-card"><div class="login-icon">◇</div><div class="hero-kicker" style="margin-top:18px">NETLIFY IDENTITY</div><h1>Login</h1><p>Mit dim Klassen-Account chasch du im Schülerbereich und im Decap CMS Erinnerige, Lehrer-Sprüch, Memes, Fotos, Kalender-Iiträg und Kanti-Lore erfasse.</p><button class="btn btn-primary" type="button" data-login-button>Login öffne</button><p style="font-size:.78rem">Kei Account? D Admins chönd dich über Netlify Identity ilade.</p></section></div>
+<div class="login-wrap"><section class="glass login-card"><div class="login-icon">◇</div><div class="hero-kicker" style="margin-top:18px">NETLIFY IDENTITY</div><h1>Login</h1><p>Mit dim Klassen-Account chasch du im Schülerbereich und im Decap CMS Erinnerige, Lehrer-Sprüch, Memes, Fotos, Kalender-Iiträg und Kanti-Lore erfasse.</p><p data-auth-message role="status" hidden></p><button class="btn btn-primary" type="button" data-login-button data-guest-only>Login öffne</button><button class="btn btn-primary" type="button" data-retry-access data-auth-only hidden>Zuegang nomal prüefe</button> <button class="btn btn-ghost" type="button" data-logout data-auth-only hidden>Abmelde</button><p data-guest-only style="font-size:.78rem">Kei Account? D Admins chönd dich über Netlify Identity ilade.</p></section></div>
 </div></main>
   </div>
 </body>

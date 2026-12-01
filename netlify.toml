@@ -8,17 +8,6 @@
 [functions]
   directory = "netlify/functions"
 
-# Home: Root wird direkt durch dist/index.html bedient. Alte /home-Links gehen explizit zur Startdatei.
-[[redirects]]
-  from = "/home"
-  to = "/index.html"
-  status = 301
-
-[[redirects]]
-  from = "/home/"
-  to = "/index.html"
-  status = 301
-
 # Admin-Bereich: nur Identity-Rolle admin
 [[redirects]]
   from = "/admin/*"
@@ -29,7 +18,7 @@
 
 [[redirects]]
   from = "/admin/*"
-  to = "/login/?next=/admin/"
+  to = "/login/index.html"
   status = 401
   force = true
 
@@ -43,7 +32,7 @@
 
 [[redirects]]
   from = "/schreiben/*"
-  to = "/login/?next=/schreiben/"
+  to = "/login/index.html"
   status = 401
   force = true
 
@@ -57,7 +46,7 @@
 
 [[redirects]]
   from = "/schueler/*"
-  to = "/login/?next=/schueler/"
+  to = "/login/index.html"
   status = 401
   force = true
 
@@ -71,6 +60,16 @@
   for = "/app.js"
   [headers.values]
     Cache-Control = "no-store, no-cache, must-revalidate"
+
+[[headers]]
+  for = "/school-time.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/admin/stats.json"
+  [headers.values]
+    Cache-Control = "private, no-store"
 
 [[headers]]
   for = "/auth.js"
