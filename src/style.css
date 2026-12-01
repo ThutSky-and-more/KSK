@@ -1242,6 +1242,12 @@ body::after {
 
 .auth-notice { margin: .75rem 1rem; color: var(--text); }
 
+.holiday-name { margin: 0; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.holiday-dates { margin: .25rem 0 .85rem; color: var(--muted); font-size: .9rem; }
+.holiday-current { margin: 0 0 .85rem; color: #8de8cf; overflow-wrap: anywhere; }
+.holiday-card .count-box { min-height: 66px; padding: 8px 4px; }
+.holiday-card .count-box strong { font-size: clamp(1.4rem, 6cqi, 2.25rem); }
+
 /* Zusatzzeile: Schultage */
 
 .school-days {

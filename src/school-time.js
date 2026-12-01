@@ -63,17 +63,42 @@ export function relativeDate(value, now = new Date()) {
   return formatDate(value);
 }
 
-// Count weekdays after today, including the final school day, from the first school day onward.
-export function schoolDaysLeft(today, firstDay, lastDay, freeDays) {
-  const first = Math.max(today + 1, firstDay ?? today + 1);
-  if (lastDay < first) return 0;
-  const length = lastDay - first + 1;
+export function holidayPeriod(entry) {
+  const name = typeof entry?.name === 'string' ? entry.name.trim() : '';
+  const start = schoolDay(entry?.start);
+  const end = schoolDay(entry?.end);
+  return name && start !== null && end !== null && start <= end ? { name, start, end } : null;
+}
+
+export function holidayPeriods(entries) {
+  if (!Array.isArray(entries)) return [];
+  return entries.map(holidayPeriod).filter(Boolean).sort((a, b) => a.start - b.start || b.end - a.end);
+}
+
+function weekdaysInRange(first, last) {
+  const length = last - first + 1;
   let count = Math.floor(length / 7) * 5;
   for (let i = 0; i < length % 7; i++) {
     if (![0, 6].includes(weekday(first + i))) count++;
   }
-  for (const day of freeDays) {
-    if (day >= first && day <= lastDay && ![0, 6].includes(weekday(day))) count--;
+  return count;
+}
+
+// Count future weekdays through the last school day, subtracting overlapping closures only once.
+export function schoolDaysLeft(today, firstDay, lastDay, freeDays, holidays = []) {
+  const first = Math.max(today + 1, firstDay ?? today + 1);
+  if (lastDay < first) return 0;
+  const closures = [...holidays, ...Array.from(freeDays, day => ({ start: day, end: day }))];
+  closures.sort((a, b) => a.start - b.start);
+  let count = weekdaysInRange(first, lastDay);
+  let cursor = first;
+  for (const period of closures) {
+    if (period.start > lastDay) break;
+    const start = Math.max(cursor, period.start);
+    const end = Math.min(lastDay, period.end);
+    if (start > end) continue;
+    count -= weekdaysInRange(start, end);
+    cursor = end + 1;
   }
   return count;
 }

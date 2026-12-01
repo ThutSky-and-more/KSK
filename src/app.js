@@ -1,4 +1,4 @@
-import { countdownParts, dateForDay, dayKey, formatDate as fmt, instant, relativeDate as relative,
+import { countdownParts, dateForDay, dayKey, formatDate as fmt, holidayPeriods, instant, relativeDate as relative,
   schoolDay, schoolDaysLeft, weekday } from './school-time.js';
 
 const Kanti = (() => {
@@ -73,41 +73,69 @@ const Kanti = (() => {
     });
   }
 
+  function countdownDisplay(prefix) {
+    const digits = Object.fromEntries(['days', 'hours', 'minutes', 'seconds'].map(key =>
+      [key, document.querySelector(`[data-${prefix}-${key}]`)]));
+    return (target, now) => {
+      for (const [key, value] of Object.entries(countdownParts(target, now))) {
+        if (digits[key].textContent !== value) digits[key].textContent = value;
+      }
+    };
+  }
+
+  function showHoliday(holidays, today) {
+    const current = holidays.find(period => period.start <= today && today <= period.end);
+    const next = holidays.find(period => period.start > today);
+    const status = document.querySelector('[data-holiday-current]');
+    status.hidden = !current;
+    if (current) status.textContent = `${current.name} · Mir händ Ferie bis ${fmt(dayKey(current.end))}.`;
+    const dates = document.querySelector('[data-holiday-dates]');
+    dates.hidden = !next;
+    document.querySelector('[data-holiday-timer]').hidden = !next;
+    document.querySelector('[data-holiday-name]').textContent = next?.name || 'Kei wiitere Ferie iitreit.';
+    if (!next) return null;
+    const start = dayKey(next.start);
+    dates.textContent = next.start === next.end ? fmt(start) : `${fmt(start)} – ${fmt(dayKey(next.end))}`;
+    return instant(start);
+  }
+
   function startCountdown(site) {
     const target = instant(site.graduation_date);
     const firstDay = schoolDay(site.school_start_date);
     const lastDay = schoolDay(target);
     const free = new Set((site.school_free_days || []).map(item => schoolDay(item?.date ?? item)).filter(day => day !== null));
+    const holidays = holidayPeriods(site.school_holidays);
     const school = document.querySelector('[data-school-days]');
     const since = document.querySelector('[data-school-since]');
     const end = document.querySelector('[data-school-target]');
-    const digits = Object.fromEntries(['days', 'hours', 'minutes', 'seconds'].map(key => [key, document.querySelector(`[data-count-${key}]`)]));
+    const showGraduationTime = countdownDisplay('count');
+    const showHolidayTime = countdownDisplay('holiday-count');
     document.querySelector('[data-countdown-setup]').hidden = !!target;
     if (target) {
       end.textContent = `Schuelschluss: ${fmt(site.graduation_date, true)} (Schwiizer Ziit)`;
-      school.querySelector('span').textContent = 'Schueltäg nach hüt (ohni Wuchenänd und iitreiti freii Täg)';
+      school.querySelector('span').textContent = 'Schueltäg nach hüt (ohni Wuchenänd, Ferie und iitreiti freii Täg)';
     } else {
       school.querySelector('strong').textContent = 'Offe';
       school.querySelector('span').textContent = 'De genaue Schuelschluss wird vom Admin festgleit.';
     }
 
     let previousDay;
+    let holidayTarget;
     function tick() {
       const now = new Date();
-      if (target) {
-        for (const [key, value] of Object.entries(countdownParts(target, now))) {
-          if (digits[key].textContent !== value) digits[key].textContent = value;
-        }
-      }
       const today = schoolDay(now);
-      if (today === previousDay) return;
-      previousDay = today;
-      if (firstDay !== null) {
-        const elapsed = today - firstDay;
-        const label = elapsed < 0 ? `no ${-elapsed} Täg bis zum Start` : `${elapsed} Täg sit em Start`;
-        since.textContent = `Schuelstart: ${fmt(site.school_start_date)} · ${label}`;
+      if (today !== previousDay) {
+        previousDay = today;
+        holidayTarget = showHoliday(holidays, today);
+        if (firstDay !== null) {
+          const elapsed = today - firstDay;
+          const label = elapsed < 0 ? `no ${-elapsed} Täg bis zum Start` : `${elapsed} Täg sit em Start`;
+          since.textContent = `Schuelstart: ${fmt(site.school_start_date)} · ${label}`;
+        }
+        if (target) school.querySelector('strong').textContent = schoolDaysLeft(today, firstDay, lastDay, free, holidays);
       }
-      if (target) school.querySelector('strong').textContent = schoolDaysLeft(today, firstDay, lastDay, free);
+      if (target) showGraduationTime(target, now);
+      if (holidayTarget) showHolidayTime(holidayTarget, now);
     }
     tick();
     setInterval(tick, 1000);
@@ -245,7 +273,10 @@ const Kanti = (() => {
       beitrag: renderDetail, schueler: renderStudent, admin: renderAdminStats,
     };
     if (page === 'home') {
-      renderHomeSettings().catch(() => loadError(document.querySelector('[data-school-days]')));
+      renderHomeSettings().catch(() => {
+        loadError(document.querySelector('[data-school-days]'));
+        document.querySelector('[data-holiday-name]').textContent = 'D Feriendate händ nöd chönne lade.';
+      });
       renderHomePosts().catch(() => {
         loadError(document.querySelector('[data-recent-posts]'));
         loadError(document.querySelector('[data-home-flashback]'));

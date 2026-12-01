@@ -10,5 +10,19 @@
   "graduation_date": "2030-08-12T12:00:00+02:00",
   "school_free_days": [
     "2026-12-18"
+  ],
+  "school_holidays": [
+    { "name": "Herbstferien", "start": "2026-10-03", "end": "2026-10-18" },
+    { "name": "Weihnachtsferien", "start": "2026-12-19", "end": "2027-01-03" },
+    { "name": "Sportferien", "start": "2027-01-30", "end": "2027-02-07" },
+    { "name": "Frühlingsferien", "start": "2027-03-26", "end": "2027-04-11" },
+    { "name": "Pfingstferien", "start": "2027-05-06", "end": "2027-05-17" },
+    { "name": "Sommerferien", "start": "2027-07-10", "end": "2027-08-15" },
+    { "name": "Herbstferien", "start": "2027-10-09", "end": "2027-10-24" },
+    { "name": "Weihnachtsferien", "start": "2027-12-18", "end": "2028-01-02" },
+    { "name": "Sportferien", "start": "2028-01-29", "end": "2028-02-06" },
+    { "name": "Frühlingsferien", "start": "2028-04-01", "end": "2028-04-17" },
+    { "name": "Pfingstferien", "start": "2028-05-25", "end": "2028-06-05" },
+    { "name": "Sommerferien", "start": "2028-07-08", "end": "2028-08-13" }
   ]
 }
