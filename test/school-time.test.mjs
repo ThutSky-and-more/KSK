@@ -68,3 +68,27 @@ test('school days subtract overlapping holiday periods and single free days once
   assert.equal(schoolDaysLeft(start + 2, start, start + 11, free, holidays), 1);
   assert.equal(schoolDaysLeft(start + 3, start, start + 11, free, holidays), 0);
 });
+
+test('recent posts expire after seven Swiss calendar days', async () => {
+  const { recentPosts } = await import('../src/school-time.js');
+  const posts = ['2026-11-23','2026-11-24','2026-12-01','2026-12-02',''].map(date => ({date}));
+  assert.deepEqual(recentPosts(posts, new Date('2026-12-01T12:00Z')), posts.slice(1,3));
+});
+
+test('Friday flashbacks use the completed week and a distinct archive entry', async () => {
+  const { weeklyFlashbacks } = await import('../src/school-time.js');
+  const posts = [
+    {id:'future',date:'2026-12-04'},
+    {id:'recent',date:'2026-11-28'},
+    {id:'week',date:'2026-11-27'},
+    {id:'old',date:'2026-10-01',flashback:true},
+  ];
+  const friday = weeklyFlashbacks(posts, new Date('2026-11-27T09:00Z'));
+  assert.equal(friday.week.id,'week');
+  assert.equal(friday.archive.id,'old');
+  assert.deepEqual(weeklyFlashbacks(posts,new Date('2026-12-01T12:00Z')),friday);
+  const next = weeklyFlashbacks(posts,new Date('2026-12-03T23:00Z'));
+  assert.notEqual(next.week.id,next.archive.id);
+  assert.equal(next.friday,friday.friday+7);
+  assert.equal(weeklyFlashbacks([posts[3]],new Date('2026-12-01T12:00Z')).week,null);
+});

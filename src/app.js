@@ -1,5 +1,5 @@
 import { countdownParts, dateForDay, dayKey, formatDate as fmt, holidayPeriods, instant, relativeDate as relative,
-  schoolDay, schoolDaysLeft, weekday } from './school-time.js';
+  schoolDay, schoolDaysLeft, weekday, recentPosts, weeklyFlashbacks } from './school-time.js';
 
 const Kanti = (() => {
   const meta = {
@@ -142,16 +142,19 @@ const Kanti = (() => {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
   }
 
-  function chooseFlashback(list) {
-    if (!list.length) return null;
-    const preferred = list.filter(post => post.flashback);
-    const pool = preferred.length ? preferred : list;
-    const today = schoolDay(new Date());
-    const friday = dateForDay(today - (weekday(today) + 2) % 7);
-    const key = `${friday.getUTCFullYear()}-${friday.getUTCMonth() + 1}-${friday.getUTCDate()}`;
-    let hash = 0;
-    for (const char of key) hash = ((hash << 5) - hash + char.charCodeAt(0)) | 0;
-    return pool[Math.abs(hash) % pool.length];
+  function flashbackSections(posts, compact = false) {
+    const { week, archive, friday } = weeklyFlashbacks(posts);
+    const period = `${fmt(dayKey(friday - 6))} – ${fmt(dayKey(friday))}`;
+    const sections = [
+      { title: 'Flashback vo de Wuche', period, post: week, empty: 'Kei Iitrag i dere Wuche.' },
+      { title: 'Flashback us de ganze Ziit', post: archive, empty: 'No kei Iiträg für en Flashback.' },
+    ];
+    return sections.map(({ title, period, post, empty }) => {
+      const content = post ? (compact
+        ? `<h3>${esc(post.title)}</h3><p class="section-sub">${esc(post.excerpt || '')}</p><a href="/beitrag/?id=${encodeURIComponent(post.id)}">Aaluege →</a>`
+        : postCard(post)) : `<p class="section-sub">${empty}</p>`;
+      return `<section class="flashback-part"><h2 class="card-title">${title}</h2>${period ? `<p class="section-sub">${period}</p>` : ''}${content}</section>`;
+    }).join('');
   }
 
   async function renderHomeSettings() {
@@ -171,8 +174,11 @@ const Kanti = (() => {
       document.querySelector('[data-featured-posts]').innerHTML = featured.map(postCard).join('');
       document.querySelector('[data-featured-section]').hidden = false;
     }
-    const recent=document.querySelector('[data-recent-posts]'); if(recent)recent.innerHTML=list.length?list.slice(0,6).map(postCard).join(''):'<div class="empty-state">No kei Iiträg da. Mach de erscht! ✨</div>';
-    const fb=chooseFlashback(list);const mount=document.querySelector('[data-home-flashback]');if(mount&&fb)mount.innerHTML=`<span class="tag">Freitigs-Flashback</span><h3>${esc(fb.title)}</h3><p style="color:var(--muted);line-height:1.6">${esc(fb.excerpt||'')}</p><a href="/beitrag/?id=${encodeURIComponent(fb.id)}">Aaluege →</a>`;
+    const latest = recentPosts(list);
+    const recent = document.querySelector('[data-recent-posts]');
+    if (recent) recent.innerHTML = latest.length ? latest.slice(0, 6).map(postCard).join('') : '<div class="empty-state">Kei neui Iiträg i de letschte 7 Täg.</div>';
+    const mount = document.querySelector('[data-home-flashback]');
+    if (mount) mount.innerHTML = flashbackSections(list, true);
   }
 
   async function renderCollection(category){
@@ -236,7 +242,11 @@ const Kanti = (() => {
     draw();
   }
 
-  async function renderFlashback(){const list=await publicPosts(),p=chooseFlashback(list),mount=document.querySelector('[data-flashback]');if(!mount)return;mount.innerHTML=p?postCard(p):'<div class="empty-state">Für en Flashback bruchts zerscht mindestens en Iitrag.</div>';}
+  async function renderFlashback() {
+    const list = await publicPosts();
+    const mount = document.querySelector('[data-flashback]');
+    if (mount) mount.innerHTML = flashbackSections(list);
+  }
   async function renderRoulette(){const list=await publicPosts(),mount=document.querySelector('[data-roulette]');if(!mount)return;const pick=()=>{mount.innerHTML=list.length?postCard(list[Math.floor(Math.random()*list.length)]):'<div class="empty-state">S Roulette isch no leer.</div>';};document.querySelector('[data-roulette-button]')?.addEventListener('click',pick);pick();}
   async function renderDetail(){const id=new URLSearchParams(location.search).get('id'),p=(await publicPosts()).find(x=>x.id===id),mount=document.querySelector('[data-detail]');if(!mount)return;if(!p){mount.innerHTML='<div class="empty-state">Dä Iitrag gits nöd oder er isch entfernt worde.</div>';return;}const m=meta[p.category]||meta.erinnerig;mount.innerHTML=`<article class="glass article"><span class="tag" style="color:${m.color};border-color:${m.color}44">${esc(m.label)}</span><h1>${esc(p.title)}</h1><div class="article-meta">${fmt(p.date,true)}${p.location ? ' · ' + esc(p.location) : ''} · vo ${esc(p.author||'Anonym')}</div>${p.image?`<div class="article-image"><img src="${esc(p.image)}" alt="${esc(p.title)}"></div>`:''}<div class="article-content">${markdown(p.body||p.excerpt||'')}</div></article><aside class="glass glass-pad"><h3>Zurück</h3><p style="color:var(--muted);line-height:1.6">No meh us de Kanti-Ziitkapsle.</p><a class="btn btn-ghost" href="${m.href}">← ${esc(m.label)}</a></aside>`;}
 

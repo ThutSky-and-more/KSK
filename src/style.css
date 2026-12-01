@@ -2626,3 +2626,11 @@ body::after {
 
 }
  
+
+.flashback-part + .flashback-part {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line2);
+}
+.flashback-part .section-sub { overflow-wrap: anywhere; margin-bottom: 12px; }
+.flashback-part h3 { overflow-wrap: anywhere; }

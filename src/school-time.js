@@ -113,3 +113,31 @@ export function countdownParts(target, now) {
     seconds: pad(seconds % 60),
   };
 }
+
+// Posts use Swiss calendar dates, including the date-only entries from the CMS.
+export function recentPosts(posts, now = new Date()) {
+  const today = schoolDay(now);
+  return posts.filter(post => {
+    const day = schoolDay(post.date);
+    return day !== null && day >= today - 7 && day <= today;
+  });
+}
+
+export function weeklyFlashbacks(posts, now = new Date()) {
+  const today = schoolDay(now);
+  const friday = today - (weekday(today) + 2) % 7;
+  const eligible = posts.filter(post => {
+    const day = schoolDay(post.date);
+    return day !== null && day <= friday;
+  });
+  function pick(items, suffix) {
+    const preferred = items.filter(post => post.flashback);
+    const pool = preferred.length ? preferred : items;
+    let hash = 0;
+    for (const char of dayKey(friday) + suffix) hash = ((hash << 5) - hash + char.charCodeAt(0)) | 0;
+    return pool.length ? pool[Math.abs(hash) % pool.length] : null;
+  }
+  const week = pick(eligible.filter(post => schoolDay(post.date) > friday - 7), 'week');
+  const archive = pick(eligible.filter(post => post.id !== week?.id), 'archive') || week;
+  return { week, archive, friday };
+}
