@@ -245,14 +245,14 @@ const Kanti = (() => {
   async function renderFlashback() {
     const list = await publicPosts();
     const mount = document.querySelector('[data-flashback]');
-    if (mount) mount.innerHTML = flashbackSections(list);
+    if (mount) mount.innerHTML = list.length ? list.map(postCard).join('') : '<div class="empty-state">No kei Iiträg im Archiv.</div>';
   }
   async function renderRoulette(){const list=await publicPosts(),mount=document.querySelector('[data-roulette]');if(!mount)return;const pick=()=>{mount.innerHTML=list.length?postCard(list[Math.floor(Math.random()*list.length)]):'<div class="empty-state">S Roulette isch no leer.</div>';};document.querySelector('[data-roulette-button]')?.addEventListener('click',pick);pick();}
   async function renderDetail(){const id=new URLSearchParams(location.search).get('id'),p=(await publicPosts()).find(x=>x.id===id),mount=document.querySelector('[data-detail]');if(!mount)return;if(!p){mount.innerHTML='<div class="empty-state">Dä Iitrag gits nöd oder er isch entfernt worde.</div>';return;}const m=meta[p.category]||meta.erinnerig;mount.innerHTML=`<article class="glass article"><span class="tag" style="color:${m.color};border-color:${m.color}44">${esc(m.label)}</span><h1>${esc(p.title)}</h1><div class="article-meta">${fmt(p.date,true)}${p.location ? ' · ' + esc(p.location) : ''} · vo ${esc(p.author||'Anonym')}</div>${p.image?`<div class="article-image"><img src="${esc(p.image)}" alt="${esc(p.title)}"></div>`:''}<div class="article-content">${markdown(p.body||p.excerpt||'')}</div></article><aside class="glass glass-pad"><h3>Zurück</h3><p style="color:var(--muted);line-height:1.6">No meh us de Kanti-Ziitkapsle.</p><a class="btn btn-ghost" href="${m.href}">← ${esc(m.label)}</a></aside>`;}
 
   async function renderStudent(){
     const mount=document.querySelector('[data-student-cards]');if(!mount)return;mount.innerHTML=Object.entries(meta).map(([key,m])=>`<a class="glass dash-card" href="${m.create}"><span class="tag" style="color:${m.color};border-color:${m.color}44">${m.label}</span><h3>${m.icon} Neue ${m.label}</h3><p>Direkt im Decap CMS erfasse${['meme','foto'].includes(key)?' und Bild ufelade':''}.</p></a>`).join('');
-    const recent=document.querySelector('[data-student-recent]');const list=await publicPosts();if(recent)recent.innerHTML=list.length?list.slice(0,6).map(postCard).join(''):'<div class="empty-state">No kei Iiträg. Fang mit em erschte aa.</div>';
+    const recent=document.querySelector('[data-student-recent]');const list=recentPosts(await publicPosts());if(recent)recent.innerHTML=list.length?list.map(postCard).join(''):'<div class="empty-state">Kei neui Iiträg i de letschte 7 Täg.</div>';
   }
 
   async function renderAdminStats() {

@@ -67,6 +67,16 @@
     window.dispatchEvent(new CustomEvent('kanti:auth', { detail: { user } }));
   }
 
+  // The widget refreshes GoTrue's token but does not renew the Netlify routing cookie.
+  async function refreshSession(identity, force = false) {
+    const user = identity.currentUser();
+    const attempt = revision;
+    const jwt = await identity.refresh(force);
+    if (!user || identity.currentUser() !== user || attempt !== revision || typeof jwt !== 'string' || !jwt) throw new Error('Session unavailable');
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `nf_jwt=${jwt}; Path=/; SameSite=Lax${secure}`;
+  }
+
   async function checkAccess(identity, user) {
     if (!target || !user || checking) return;
     const attempt = revision;
@@ -77,11 +87,11 @@
     try {
       const path = target.split('#')[0];
       const probe = () => fetch(path, { method: 'HEAD', credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
-      await identity.refresh();
+      await refreshSession(identity);
       let response = await probe();
       if (response.status === 401 || response.status === 403) {
         // A restored browser session can outlive the edge cookie or a previous role assignment.
-        await identity.refresh(true);
+        await refreshSession(identity, true);
         if (attempt !== revision) return;
         await user.getUserData();
         response = await probe();
@@ -136,7 +146,15 @@
     });
     const user = identity.currentUser();
     sync(user);
-    if (user && target && !callback) void checkAccess(identity, user);
+    if (user && !callback) {
+      if (target) void checkAccess(identity, user);
+      else void refreshSession(identity).then(() => user.getUserData()).then(() => {
+        if (identity.currentUser() === user) sync(user);
+      }).catch(() => {
+        sync(currentUser());
+        message('D Sitzig hät nöd chönne bestätigt werde. Meld dich nomal aa.');
+      });
+    }
     return identity;
   }
 
