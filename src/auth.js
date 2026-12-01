@@ -108,8 +108,9 @@
       } else if (!isLoginPage) {
         location.replace('/login/?' + new URLSearchParams({ next: target }));
       } else if ([401, 403].includes(response.status)) {
-        const role = path.startsWith('/admin/') ? 'Admin' : 'Student oder Admin';
-        message(`Du bisch iigloggt. Für dä Bereich bruuchsch d Rolle «${role}». En Klassä-Admin cha din Zuegang prüefe.`);
+        const role = path.startsWith('/admin/') ? 'admin' : 'student oder admin';
+        const hasRole = path.startsWith('/admin/') ? rolesOf(user).includes('admin') : rolesOf(user).some(value => ['student', 'admin'].includes(value));
+        message(hasRole ? 'D Rolle stimmt, aber Netlify hät d Sitzig nöd bestätigt. Meld dich ab und nomal aa.' : `Du bisch iigloggt. Für dä Bereich bruuchsch d Rolle «${role}».`);
       } else {
         message('De Bereich isch grad nöd erreichbar. Probier s nomal.');
       }

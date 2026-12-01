@@ -130,6 +130,17 @@ for (const rel of requiredPages) {
   if (!fs.existsSync(path.join(dist, rel))) fail(`Build unvollständig: dist/${rel} fehlt.`);
 }
 
+// Admin files are bundled into an authenticated function, outside the public directory.
+const adminAssets = {};
+const adminDir = path.join(dist, 'admin');
+for (const name of ['index.html', 'admin.js', 'stats.json', 'cms/index.html', 'cms/config.yml', 'cms/holidays.js']) {
+  adminAssets[name] = fs.readFileSync(path.join(adminDir, name), 'utf8');
+}
+const generated = path.join(root, 'netlify', 'generated');
+fs.mkdirSync(generated, { recursive: true });
+fs.writeFileSync(path.join(generated, 'admin-assets.mjs'), 'export default ' + JSON.stringify(adminAssets) + ';\n');
+fs.rmSync(adminDir, { recursive: true, force: true });
+
 console.log('✓ Kanti Ziitkapsle gebaut');
 console.log(`✓ ${visible.length} sichtbare vo ${posts.length} Iiträg baut`);
 console.log('✓ Startsite, Schüler-CMS, Admin-Dashboard und Admin-CMS vorhanden');

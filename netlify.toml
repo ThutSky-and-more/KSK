@@ -8,18 +8,17 @@
 [functions]
   directory = "netlify/functions"
 
-# Admin-Bereich: nur Identity-Rolle admin
+# Admin-Bereich: Netlify Function prüeft d Identity-Rolle vor jeder Antwort.
 [[redirects]]
-  from = "/admin/*"
-  to = "/admin/:splat"
+  from = "/admin"
+  to = "/.netlify/functions/admin-page?asset=index.html"
   status = 200
   force = true
-  conditions = { Role = ["admin"] }
 
 [[redirects]]
   from = "/admin/*"
-  to = "/login/index.html"
-  status = 401
+  to = "/.netlify/functions/admin-page?asset=:splat"
+  status = 200
   force = true
 
 # Schüler-CMS: student und admin
