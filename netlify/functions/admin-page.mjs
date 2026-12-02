@@ -15,7 +15,9 @@ export default async (request) => {
   try { user = await identityUser(request); }
   catch { return new Response('Identity vorübergehend nöd erreichbar.', { status: 503, headers }); }
   const url = new URL(request.url);
-  const raw = url.searchParams.get('asset') || '';
+  const raw = url.pathname.startsWith('/admin/')
+    ? url.pathname.slice('/admin/'.length)
+    : url.searchParams.get('asset') || '';
   const asset = raw === '' || raw === '/' ? 'index.html' : ['cms', 'cms/'].includes(raw) ? 'cms/index.html' : raw;
   if (!user || !Array.isArray(user.roles) || !user.roles.includes('admin')) {
     const status = user ? 403 : 401;

@@ -256,7 +256,8 @@ const Kanti = (() => {
   }
 
   async function renderAdminStats() {
-    const stats = await fetchJSON('/admin/stats.json');
+    await window.KantiAuth.init();
+    const stats = await fetchJSON('/.netlify/functions/admin-page?asset=stats.json');
     const fields = [['Alli', stats.total], ['Sichtbar', stats.visible], ['Pending', stats.pending], ['Bilder', stats.images]];
     document.querySelector('[data-admin-stats]').innerHTML = fields.map(([label, count]) => `<div class="stat"><strong>${Number(count)}</strong><span>${label}</span></div>`).join('');
   }
