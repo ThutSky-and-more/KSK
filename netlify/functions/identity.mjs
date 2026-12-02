@@ -1,13 +1,15 @@
 export default {
   userSignup(event) {
-    // Invitations may already carry an administrator-assigned role.
-    if (event.user.appMetadata?.roles?.length) return;
+    const metadata = event.user.appMetadata ?? {};
+    const roles = Array.isArray(metadata.roles) ? metadata.roles : [];
+    // An invitation may already have assigned a class role.
+    if (roles.includes('admin') || roles.includes('student')) return;
     return {
       user: {
         ...event.user,
         appMetadata: {
-          ...(event.user.appMetadata || {}),
-          roles: ['student'],
+          ...metadata,
+          roles: [...roles, 'student'],
         },
       },
     };

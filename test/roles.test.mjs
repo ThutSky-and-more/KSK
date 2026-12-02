@@ -10,6 +10,10 @@ const endpoint = origin + '/.netlify/functions/admin-users';
 test('signup preserves assigned invitation roles and gives new students their class role', () => {
   const user = { id: 'new-student', appMetadata: { provider: 'email' } };
   assert.deepEqual(identityEvents.userSignup({ user }).user.appMetadata, { provider: 'email', roles: ['student'] });
+  const external = { appMetadata: { provider: 'google', roles: ['member'] } };
+  assert.deepEqual(identityEvents.userSignup({ user: external }).user.appMetadata, {
+    provider: 'google', roles: ['member', 'student'],
+  });
   const invited = { appMetadata: { roles: ['admin'] } };
   assert.equal(identityEvents.userSignup({ user: invited }), undefined);
   assert.deepEqual(invited.appMetadata.roles, ['admin']);
