@@ -1,4 +1,5 @@
-import { getUser, admin, verifyRequestOrigin } from '@netlify/identity';
+import { admin, verifyRequestOrigin } from '@netlify/identity';
+import { identityUser } from '../lib/identity-user.mjs';
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -6,7 +7,9 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 export default async (req) => {
-  const actor = await getUser();
+  let actor;
+  try { actor = await identityUser(req); }
+  catch { return json({ error: 'Netlify Identity isch grad nöd erreichbar.' }, 503); }
   if (!actor) return json({ error: 'Nöd iigloggt.' }, 401);
   if (!Array.isArray(actor.roles) || !actor.roles.includes('admin')) return json({ error: 'Nur Admins.' }, 403);
 

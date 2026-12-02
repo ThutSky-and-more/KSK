@@ -1,4 +1,4 @@
-import { getUser } from '@netlify/identity';
+import { identityUser } from '../lib/identity-user.mjs';
 import assets from '../generated/admin-assets.mjs';
 
 const types = {
@@ -12,7 +12,7 @@ export default async (request) => {
   const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers });
   let user;
-  try { user = await getUser(); }
+  try { user = await identityUser(request); }
   catch { return new Response('Identity vorübergehend nöd erreichbar.', { status: 503, headers }); }
   const url = new URL(request.url);
   const raw = url.searchParams.get('asset') || '';
